@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin/
+
+Sitemap: https://louiekim.github.io/hk_enersoft_homepage/sitemap.xml

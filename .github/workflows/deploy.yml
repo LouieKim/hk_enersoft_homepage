@@ -1,0 +1,58 @@
+# main(또는 master) 브랜치에 push하면 GitHub Pages로 자동 배포
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: 공개할 파일만 _site 폴더로 모으기
+        run: |
+          mkdir -p _site
+          rsync -a ./ _site/ \
+            --exclude '.git' --exclude '.github' --exclude '_site' \
+            --exclude 'docs' --exclude 'tests' --exclude 'supabase' \
+            --exclude 'README.md' --exclude '*.zip' --exclude '.gitignore'
+          touch _site/.nojekyll
+
+      - name: 사이트 주소 맞추기 (저장소 이름·사용자 도메인이 바뀌어도 동작)
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          DEFAULT="https://louiekim.github.io/hk_enersoft_homepage/"
+          SITE_URL="${BASE_URL%/}/"
+          BASE_PATH="$(echo "$SITE_URL" | sed -E 's#^https?://[^/]+##')"
+          echo "사이트 주소: $SITE_URL (경로: $BASE_PATH)"
+          if [ "$SITE_URL" != "$DEFAULT" ]; then
+            grep -rlF "$DEFAULT" _site --include='*.html' --include='*.xml' --include='*.txt' \
+              | xargs -r sed -i "s#${DEFAULT}#${SITE_URL}#g"
+          fi
+          sed -i "s#^Disallow: /admin/#Disallow: ${BASE_PATH}admin/#" _site/robots.txt
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

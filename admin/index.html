@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 | HK EnerSoft</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin">
+<header class="admin-bar">
+  <div class="admin-bar-inner">
+    <a class="brand" href="../"><img src="../assets/img/logo.webp" alt="HK EnerSoft 홈페이지로" width="117" height="40"></a>
+    <span class="admin-title">관리자</span>
+    <div class="admin-user" id="admin-user" hidden>
+      <span id="admin-email" class="admin-email"></span>
+      <button type="button" class="btn btn-outline btn-sm" id="logout-btn">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="admin-main">
+  <!-- 설정 안내 -->
+  <section id="view-config" class="admin-panel narrow" hidden>
+    <h1>Supabase 설정이 필요합니다</h1>
+    <p><code>assets/js/config.js</code>에 <code>SUPABASE_URL</code>과 <code>SUPABASE_ANON_KEY</code>를 입력해야 관리자 페이지를 쓸 수 있습니다. <code>docs/SETUP.md</code> 3단계를 참고하세요.</p>
+  </section>
+
+  <!-- 로그인 -->
+  <section id="view-login" class="admin-panel narrow" hidden>
+    <h1>관리자 로그인</h1>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="login-email">이메일</label>
+        <input class="input" id="login-email" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="login-password">비밀번호</label>
+        <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%">로그인</button>
+      <p class="form-status err" id="login-error" role="alert" tabindex="-1"></p>
+    </form>
+    <p class="hint">관리자 계정은 Supabase 콘솔에서만 만들 수 있습니다. (docs/ADMIN_GUIDE.md)</p>
+  </section>
+
+  <!-- 관리자 화면 -->
+  <section id="view-app" hidden>
+    <div class="admin-toolbar">
+      <div class="tabs" role="tablist" aria-label="관리 메뉴">
+        <button type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true">대시보드</button>
+        <button type="button" role="tab" id="tab-inquiries" aria-controls="panel-inquiries" aria-selected="false" tabindex="-1">문의 <span class="tab-badge" id="new-badge" hidden>0</span></button>
+      </div>
+      <label class="notrack">
+        <input type="checkbox" id="notrack-toggle"> 이 브라우저의 방문을 통계에서 제외
+      </label>
+    </div>
+
+    <!-- 대시보드 -->
+    <div id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" class="admin-panel">
+      <div class="period" role="group" aria-label="기간 선택">
+        <button type="button" class="chip" data-range="today">오늘</button>
+        <button type="button" class="chip is-active" data-range="7">7일</button>
+        <button type="button" class="chip" data-range="30">30일</button>
+        <span class="custom-range">
+          <label class="sr-only" for="range-from">시작일</label><input type="date" id="range-from" class="input input-sm">
+          <span aria-hidden="true">~</span>
+          <label class="sr-only" for="range-to">종료일</label><input type="date" id="range-to" class="input input-sm">
+          <button type="button" class="chip" data-range="custom">직접 지정</button>
+        </span>
+        <span class="period-label" id="period-label" aria-live="polite"></span>
+      </div>
+      <p class="form-status err" id="dash-error" role="alert"></p>
+
+      <div class="kpis" id="kpis">
+        <div class="kpi"><span class="kpi-label">방문자 수</span><strong data-kpi="visitors">-</strong></div>
+        <div class="kpi"><span class="kpi-label">세션 수</span><strong data-kpi="sessions">-</strong></div>
+        <div class="kpi"><span class="kpi-label">페이지뷰</span><strong data-kpi="pageviews">-</strong></div>
+        <div class="kpi"><span class="kpi-label">평균 체류 시간</span><strong data-kpi="avg_dwell">-</strong></div>
+        <div class="kpi"><span class="kpi-label">문의 수</span><strong data-kpi="inquiries">-</strong></div>
+        <div class="kpi"><span class="kpi-label">문의 전환율</span><strong data-kpi="conversion">-</strong></div>
+      </div>
+
+      <div class="admin-card">
+        <h2>일별 방문자 · 페이지뷰</h2>
+        <div class="chart-box"><canvas id="daily-chart" aria-label="일별 방문자와 페이지뷰 추이 그래프" role="img"></canvas></div>
+        <div id="daily-fallback"></div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="admin-card"><h2>페이지별 조회수 · 평균 체류</h2><div id="tbl-pages"></div></div>
+        <div class="admin-card"><h2>많이 본 섹션</h2><div id="tbl-sections"></div></div>
+        <div class="admin-card"><h2>많이 누른 버튼</h2><div id="tbl-clicks"></div></div>
+        <div class="admin-card"><h2>유입 경로</h2><div id="tbl-referrers"></div><h3 class="sub">UTM 캠페인</h3><div id="tbl-utm"></div></div>
+        <div class="admin-card"><h2>기기 비율</h2><div id="tbl-devices"></div></div>
+        <div class="admin-card"><h2>스크롤 도달</h2><div id="tbl-scroll"></div></div>
+      </div>
+
+      <div class="admin-card">
+        <h2>최근 방문 세션 <span class="hint">행을 누르면 그 세션에서 본 것과 누른 것을 시간순으로 보여 줍니다</span></h2>
+        <div id="tbl-sessions"></div>
+        <button type="button" class="btn btn-outline btn-sm" id="more-sessions" hidden>더 보기</button>
+      </div>
+
+      <div class="admin-card" id="timeline-card" hidden>
+        <h2 id="timeline-title" tabindex="-1">세션 타임라인</h2>
+        <ol class="timeline" id="timeline"></ol>
+      </div>
+    </div>
+
+    <!-- 문의 -->
+    <div id="panel-inquiries" role="tabpanel" aria-labelledby="tab-inquiries" class="admin-panel" hidden>
+      <div class="period" role="group" aria-label="상태 필터">
+        <button type="button" class="chip is-active" data-status="all">전체</button>
+        <button type="button" class="chip" data-status="new">신규</button>
+        <button type="button" class="chip" data-status="read">확인</button>
+        <button type="button" class="chip" data-status="done">답변 완료</button>
+        <button type="button" class="btn btn-outline btn-sm" id="csv-btn" style="margin-left:auto">CSV 내보내기</button>
+      </div>
+      <p class="form-status err" id="inq-error" role="alert"></p>
+      <div class="inq-layout">
+        <div class="admin-card"><div id="tbl-inquiries"></div></div>
+        <div class="admin-card inq-detail" id="inq-detail" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/js/config.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous" defer></script>
+<script src="../assets/js/admin.js" defer></script>
+</body>
+</html>

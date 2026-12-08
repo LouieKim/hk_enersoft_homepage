@@ -1,0 +1,19 @@
+# 비밀값 — 절대 커밋 금지
+.env
+.env.*
+*.local.js
+supabase/.temp/
+service_role*
+
+# 테스트·도구 산출물
+__pycache__/
+.pytest_cache/
+test-results/
+playwright-report/
+tests/screenshots/
+node_modules/
+
+# 업로드용 압축본·OS 파일
+*.zip
+.DS_Store
+Thumbs.db
