@@ -368,6 +368,9 @@ fieldset[aria-invalid="true"] .choice span { border-color: var(--danger); }
 .form-success h3 { font-size: 24px; }
 .form-success .icon { width: 64px; height: 64px; border-radius: 50%; }
 .contact-aside .card { margin-bottom: 20px; }
+[hidden] { display: none !important; }
+.inquiry-offline .mail-addr { font-size: 20px; }
+.inquiry-offline .mail-box { margin: 18px 0; }
 .mail-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .mail-addr { font-weight: 700; color: var(--navy); font-size: 17px; word-break: break-all; }
 .copy-btn {

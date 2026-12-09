@@ -3,13 +3,29 @@
 비공용(사업장·차고지) 충전 인프라를 위한 엣지 AI 전력최적화 · 예지보전 — HK EnerSoft의 제품 홍보 사이트입니다.
 
 - **화면**: 순수 HTML + CSS + JavaScript (빌드 도구 없음) → GitHub Pages
-- **문의 저장 · 방문 분석 · 관리자 로그인**: Supabase (무료 요금제, RLS로 보호)
+- **문의 저장 · 방문 분석 · 관리자 로그인**: Supabase (무료 요금제, RLS로 보호) — **현재는 꺼 둔 상태** (아래 "DB 연동 끄기/켜기")
 - **배포**: `main`/`master` 브랜치에 push하면 GitHub Actions가 자동 배포
 
 처음 설정은 **[docs/SETUP.md](docs/SETUP.md)**, 관리자 화면 사용법은 **[docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md)**,
 사이트의 모든 숫자·주장 출처는 **[docs/content-sources.md](docs/content-sources.md)**를 보세요.
 
 ---
+
+## DB 연동 끄기/켜기
+
+지금은 **DB(Supabase) 없이** 운영하도록 되어 있습니다. `assets/js/config.js`의 `SUPABASE_URL`, `SUPABASE_ANON_KEY`가 비어 있으면 다음처럼 동작합니다.
+
+| 기능 | DB 꺼짐 (현재) | DB 켜짐 |
+|---|---|---|
+| 문의 페이지 | 문의 폼 대신 **메일 주소 + 복사 버튼**만 표시 | 문의 폼 표시, Supabase에 저장 |
+| 방문 통계 | 수집 안 함 (외부 요청·브라우저 저장 없음) | 자체 분석 수집 |
+| 관리자 페이지 `/admin/` | "설정이 필요합니다" 안내만 표시 | 로그인 후 대시보드 |
+| 개인정보처리방침 | 메일 문의 기준 (`privacy.html`) | DB 기준 (`docs/privacy-with-db.html`) |
+
+**나중에 켜려면** — 코드는 그대로 두고 아래만 하면 됩니다.
+1. [docs/SETUP.md](docs/SETUP.md) 1~6단계 (Supabase 만들기, `schema.sql` 실행, 관리자 계정, `config.js` 입력, 보안 점검)
+2. `docs/privacy-with-db.html`의 내용으로 루트의 `privacy.html`을 바꾸기 (맨 위 보관용 주석 한 줄은 지우고, 시행일·보호책임자·리전 TODO 채우기)
+3. push
 
 ## 폴더 구조
 
@@ -51,9 +67,9 @@ python -m http.server 8000
 
 | 위치 | 내용 |
 |---|---|
-| `assets/js/config.js` | Supabase Project URL, anon(publishable) 키 — SETUP.md 4단계 |
+| `assets/js/config.js` | (DB를 켤 때만) Supabase Project URL, anon(publishable) 키 — SETUP.md 4단계 |
 | 모든 HTML 하단 `<footer>`의 `대표자: TODO`, `사업자등록번호: TODO`, `주소: TODO` | 사업자 정보. 7개 페이지(`index.html`, `contact.html`, `privacy.html`, `404.html`, `products/*.html`)에 같은 내용이 있으니 **찾아 바꾸기(Ctrl+H)**로 한 번에 바꾸세요 |
-| `privacy.html` | 시행일, 개인정보 보호책임자 이름, Supabase 리전(서울이 아니면 국외 이전 항목 추가) |
+| `privacy.html` | 시행일, 개인정보 보호책임자 이름 (DB를 켤 때는 `docs/privacy-with-db.html`로 교체 후 Supabase 리전도 확인) |
 
 ## 문구 고치기
 

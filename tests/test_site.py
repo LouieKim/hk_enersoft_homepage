@@ -121,7 +121,7 @@ def test_copy_email_button(page, base_url):
     configure(page, url="", key="")
     page.context.grant_permissions(["clipboard-read", "clipboard-write"])
     page.goto(base_url + "contact.html")
-    page.locator(".contact-aside [data-copy]").click()
+    page.locator("footer [data-copy]").click()
     assert page.locator(".toast").inner_text() == "메일 주소를 복사했습니다"
 
 

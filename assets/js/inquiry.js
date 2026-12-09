@@ -1,5 +1,5 @@
 /*
- * 도입 문의 폼
+ * 도입 문의 폼 — config.js에 Supabase 값이 있을 때만 폼을 보여 줌 (없으면 메일 안내만)
  * - Supabase inquiries 테이블에 저장만 함 (메일 발송 기능 없음 — 관리자 페이지에서 확인)
  * - 스팸 방지: honeypot 필드, 같은 브라우저 1분 내 재전송 차단, 길이 제한
  * - 저장 실패 시 입력 내용을 지우지 않고 연락처 메일 주소를 안내
@@ -184,5 +184,11 @@
     });
   }
 
+  // DB(Supabase)가 설정된 경우에만 문의 폼을 보여 줌.
+  // 설정 전(config.js가 비어 있음)에는 HTML 기본 상태 그대로 메일 안내만 보임.
+  var dbOn = !!(window.HK_API && window.HK_API.configured());
+  if (!dbOn) return;
+  document.querySelectorAll("[data-db-on]").forEach(function (el) { el.hidden = false; });
+  document.querySelectorAll("[data-db-off]").forEach(function (el) { el.hidden = true; });
   document.querySelectorAll("form[data-inquiry-form]").forEach(init);
 })();

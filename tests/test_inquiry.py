@@ -103,13 +103,39 @@ def test_resend_within_one_minute_blocked(page, contact):
     assert len(contact.inquiry_posts()) == 1
 
 
-def test_unconfigured_supabase_shows_email(page, base_url):
+def test_db_off_shows_mail_instead_of_form(page, base_url):
+    """config.js가 비어 있으면(DB 미연동) 폼 대신 메일 안내만 보이고 외부 전송·브라우저 저장이 없어야 함"""
     from conftest import configure
     configure(page, url="", key="")
-    page.goto(base_url + "contact.html")
-    fill_valid(page)
-    submit(page)
-    assert "hyeok0724.kim@gmail.com" in page.locator(".form-status").inner_text()
+    reqs = []
+    page.on("request", lambda r: reqs.append(r.url) if "127.0.0.1" not in r.url and r.method != "GET" else None)
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    page.goto(base_url + "contact.html", wait_until="networkidle")
+    assert not page.locator("form[data-inquiry-form]").is_visible()
+    off = page.locator(".inquiry-offline")
+    assert off.is_visible()
+    assert "hyeok0724.kim@gmail.com" in off.inner_text()
+    assert page.locator(".contact-aside [data-db-on]").count() == 1
+    assert not page.locator(".contact-aside [data-db-on]").is_visible()  # 같은 메일 카드 중복 표시 안 함
+    off.locator("[data-copy]").click()
+    assert page.locator(".toast").inner_text() == "메일 주소를 복사했습니다"
+    assert page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('hk_'))") == []
+    assert reqs == []
+
+
+def test_db_off_without_js_still_shows_mail(browser, base_url):
+    ctx = browser.new_context(java_script_enabled=False)
+    pg = ctx.new_page()
+    pg.goto(base_url + "contact.html")
+    assert pg.locator(".inquiry-offline").is_visible()
+    assert not pg.locator("form[data-inquiry-form]").is_visible()
+    ctx.close()
+
+
+def test_db_on_shows_form(page, contact):
+    assert page.locator("form[data-inquiry-form]").is_visible()
+    assert not page.locator(".inquiry-offline").is_visible()
+    assert page.locator(".contact-aside [data-db-on]").is_visible()
 
 
 def test_no_mail_sending_requests(page, contact):
